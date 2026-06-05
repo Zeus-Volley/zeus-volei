@@ -1,9 +1,11 @@
-import { Check, Pencil, Plus, Users, X } from "lucide-react";
+import { Check, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
 import {
   closeEvent,
   createEvent,
+  deleteEvent,
   listEvents,
   listParticipants,
   updateEvent,
@@ -31,6 +33,7 @@ type EventRow = {
 };
 
 export default function AdminPage() {
+  const { admin } = useAuth();
   const [rows, setRows] = useState<EventRow[]>([]);
   const [form, setForm] = useState<EventInput>(emptyForm);
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
@@ -101,37 +104,54 @@ export default function AdminPage() {
     }
   }
 
+  async function handleDelete(event: Event) {
+    const confirmed = window.confirm(
+      `Excluir o evento "${event.title}" e todos os participantes relacionados?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await deleteEvent(event);
+      await loadEvents();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erro ao excluir evento.");
+    }
+  }
+
   return (
-    <section className="space-y-6">
+    <section className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold">Administracao</h1>
-        <p className="text-sm text-slate-600">Crie, edite e encerre eventos.</p>
+        <h1 className="zeus-heading text-3xl font-black lg:text-4xl">Eventos</h1>
+        <p className="zeus-muted mt-2 text-base">
+          Crie, edite e encerre eventos oficiais do ZEUS.
+        </p>
       </div>
 
       {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-red-700">
+        <p className="rounded border border-red-400/40 bg-red-950/40 p-3 text-red-100">
           {error}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="grid gap-3 rounded border bg-white p-4">
-        <h2 className="font-medium">
+      <form onSubmit={handleSubmit} className="zeus-panel grid gap-4 rounded p-5 lg:p-6">
+        <h2 className="text-xl font-bold">
           {editingEventId ? "Editar evento" : "Criar evento"}
         </h2>
         <label className="grid gap-1">
-          <span className="text-sm">Titulo</span>
+          <span className="text-sm font-medium text-[#CBD5E1]">Título</span>
           <input
-            className="rounded border px-3 py-2"
+            className="zeus-input rounded px-3 py-2"
             onChange={(event) => setForm({ ...form, title: event.target.value })}
             required
             value={form.title}
           />
         </label>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <label className="grid gap-1">
-            <span className="text-sm">Data</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Data</span>
             <input
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               onChange={(event) =>
                 setForm({ ...form, event_date: event.target.value })
               }
@@ -141,9 +161,9 @@ export default function AdminPage() {
             />
           </label>
           <label className="grid gap-1">
-            <span className="text-sm">Inicio</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Início</span>
             <input
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               onChange={(event) =>
                 setForm({ ...form, start_time: event.target.value })
               }
@@ -153,9 +173,9 @@ export default function AdminPage() {
             />
           </label>
           <label className="grid gap-1">
-            <span className="text-sm">Fim</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Fim</span>
             <input
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               onChange={(event) =>
                 setForm({ ...form, end_time: event.target.value || null })
               }
@@ -164,9 +184,9 @@ export default function AdminPage() {
             />
           </label>
           <label className="grid gap-1">
-            <span className="text-sm">Vagas</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Vagas</span>
             <input
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               min={1}
               onChange={(event) =>
                 setForm({
@@ -181,9 +201,9 @@ export default function AdminPage() {
             />
           </label>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-3">
           <button
-            className="inline-flex items-center gap-2 rounded bg-slate-900 px-4 py-2 text-white disabled:bg-slate-400"
+            className="zeus-btn-primary inline-flex items-center gap-2 rounded px-4 py-2 disabled:opacity-60"
             disabled={saving}
             type="submit"
           >
@@ -192,7 +212,7 @@ export default function AdminPage() {
           </button>
           {editingEventId && (
             <button
-              className="inline-flex items-center gap-2 rounded border px-4 py-2 hover:bg-slate-100"
+              className="zeus-btn-ghost inline-flex items-center gap-2 rounded px-4 py-2"
               onClick={() => {
                 setEditingEventId(null);
                 setForm(emptyForm);
@@ -206,41 +226,44 @@ export default function AdminPage() {
         </div>
       </form>
 
-      <div className="space-y-3">
-        <h2 className="font-medium">Eventos</h2>
-        {loading && <p>Carregando eventos...</p>}
-        {!loading && rows.length === 0 && <p>Nenhum evento cadastrado.</p>}
-        {rows.map(({ event, participants }) => {
-          const { confirmedCount, waitingCount } = getParticipantStats(participants);
-          const capacity = event.max_participants ?? confirmedCount;
-          const duration = formatDuration(event);
+      <div className="space-y-4">
+        <h2 className="text-xl font-bold">Eventos cadastrados</h2>
+        {loading && <p className="zeus-muted">Carregando eventos...</p>}
+        {!loading && rows.length === 0 && <p className="zeus-muted">Nenhum evento cadastrado.</p>}
+        <div className="grid gap-6 xl:grid-cols-2">
+          {rows.map(({ event, participants }) => {
+            const { confirmedCount, waitingCount } = getParticipantStats(participants);
+            const capacity = event.max_participants ?? confirmedCount;
+            const duration = formatDuration(event);
 
-          return (
-            <article key={event.id} className="rounded border bg-white p-4">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            return (
+              <article key={event.id} className="zeus-card rounded p-5">
+                <div className="flex h-full flex-col gap-5">
                 <div>
-                  <h3 className="font-medium">{event.title}</h3>
-                  <div className="mt-1 flex flex-wrap gap-3 text-sm text-slate-600">
+                  <h3 className="text-xl font-bold text-[#F8FAFC]">{event.title}</h3>
+                  <div className="mt-3 flex flex-wrap gap-3 text-sm text-[#CBD5E1]">
                     <span>Data: {formatDate(event.event_date)}</span>
-                    <span>Horario: {formatTimeRange(event)}</span>
-                    {duration && <span>Duracao: {duration}</span>}
+                    <span>Horário: {formatTimeRange(event)}</span>
+                    {duration && <span>Duração: {duration}</span>}
                     <span>
                       {confirmedCount}/{capacity} participantes
                     </span>
                     {waitingCount > 0 && <span>Lista de espera: {waitingCount}</span>}
-                    <span>{event.is_active ? "Ativo" : "Encerrado"}</span>
+                    <span className={event.is_active ? "zeus-badge-teal rounded-full px-2 py-0.5 text-xs font-bold" : "zeus-badge-red rounded-full px-2 py-0.5 text-xs font-bold"}>
+                      {event.is_active ? "Ativo" : "Encerrado"}
+                    </span>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-2">
                   <Link
-                    className="inline-flex items-center gap-2 rounded border px-3 py-2 text-sm hover:bg-slate-100"
+                    className="zeus-btn-secondary inline-flex items-center gap-2 rounded px-3 py-2 text-sm"
                     to={`/admin/eventos/${event.id}/participantes`}
                   >
                     <Users size={16} />
                     Participantes
                   </Link>
                   <button
-                    className="inline-flex items-center gap-2 rounded border px-3 py-2 text-sm hover:bg-slate-100"
+                    className="zeus-btn-ghost inline-flex items-center gap-2 rounded px-3 py-2 text-sm"
                     onClick={() => startEdit(event)}
                     type="button"
                   >
@@ -249,7 +272,7 @@ export default function AdminPage() {
                   </button>
                   {event.is_active && (
                     <button
-                      className="inline-flex items-center gap-2 rounded border px-3 py-2 text-sm hover:bg-slate-100"
+                      className="zeus-btn-ghost inline-flex items-center gap-2 rounded px-3 py-2 text-sm"
                       onClick={() => void handleClose(event.id)}
                       type="button"
                     >
@@ -257,11 +280,22 @@ export default function AdminPage() {
                       Encerrar
                     </button>
                   )}
+                  {admin?.role === "MASTER" && (
+                    <button
+                      className="zeus-btn-danger inline-flex items-center gap-2 rounded px-3 py-2 text-sm"
+                      onClick={() => void handleDelete(event)}
+                      type="button"
+                    >
+                      <Trash2 size={16} />
+                      Excluir evento
+                    </button>
+                  )}
                 </div>
-              </div>
-            </article>
-          );
-        })}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

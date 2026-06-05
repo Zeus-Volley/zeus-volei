@@ -1,4 +1,4 @@
-import { Trash2, UserPlus } from "lucide-react";
+import { Calendar, Clock, Trash2, UserPlus } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -12,7 +12,6 @@ import type { Event, Participant } from "../services/supabase";
 import {
   formatDate,
   formatDuration,
-  formatTimeRange,
   getParticipantStats,
 } from "../utils/eventDisplay";
 
@@ -73,7 +72,7 @@ export default function EventPage() {
       setName("");
       setMessage(
         participant.status === "waiting"
-          ? "Participante adicionado a lista de espera."
+          ? "Participante adicionado à lista de espera."
           : "Participante confirmado.",
       );
       setError(null);
@@ -108,38 +107,71 @@ export default function EventPage() {
     }
   }
 
-  if (loading) return <p>Carregando evento...</p>;
-  if (!event) return <p>Evento não encontrado.</p>;
+  if (loading) return <p className="zeus-muted">Carregando evento...</p>;
+  if (!event) return <p className="zeus-muted">Evento não encontrado.</p>;
 
   const capacity = event.max_participants ?? confirmedCount;
   const duration = formatDuration(event);
+  const hasLimit = event.max_participants !== null;
+  const isFull = hasLimit && confirmedCount >= capacity;
+  const available = Math.max(capacity - confirmedCount, 0);
 
   return (
-    <section className="space-y-6">
-      <Link to="/" className="text-sm text-slate-600 hover:text-slate-950">
+    <section className="space-y-8">
+      <Link to="/" className="zeus-muted text-sm hover:text-white">
         Voltar para eventos
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-semibold">{event.title}</h1>
-        <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
-          <span>Data: {formatDate(event.event_date)}</span>
-          <span>Horário: {formatTimeRange(event)}</span>
-          {duration && <span>Duração: {duration}</span>}
-          <span>
-            {confirmedCount}/{capacity} participantes
-          </span>
-          {waitingCount > 0 && <span>Lista de espera: {waitingCount}</span>}
+      <div className="zeus-card rounded p-5 lg:p-6">
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div>
+            <h1 className="zeus-heading text-4xl font-black lg:text-5xl">{event.title}</h1>
+            <div className="mt-4 flex flex-wrap gap-4 text-base text-[#CBD5E1]">
+              <span className="inline-flex items-center gap-2">
+                <Calendar size={16} className="text-[#D4AF37]" />
+                {formatDate(event.event_date)}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Clock size={16} className="text-[#D4AF37]" />
+                Início: {event.start_time.slice(0, 5)}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Clock size={16} className="text-[#2563EB]" />
+                Término: {event.end_time?.slice(0, 5) ?? "-"}
+              </span>
+              {duration && <span>Duração: {duration}</span>}
+              <span>
+                {confirmedCount}/{capacity} vagas preenchidas
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!isFull && (
+              <span className="zeus-badge-teal rounded-full px-3 py-1 text-xs font-bold">
+                {available} vagas disponíveis
+              </span>
+            )}
+            {isFull && (
+              <span className="zeus-badge-red rounded-full px-3 py-1 text-xs font-bold">
+                Lista principal cheia
+              </span>
+            )}
+            {waitingCount > 0 && (
+              <span className="zeus-badge-blue rounded-full px-3 py-1 text-xs font-bold">
+                Fila de espera: {waitingCount}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
       {message && (
-        <p className="rounded border border-green-200 bg-green-50 p-3 text-green-700">
+        <p className="rounded border border-teal-300/30 bg-teal-950/40 p-3 text-teal-100">
           {message}
         </p>
       )}
       {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-red-700">
+        <p className="rounded border border-red-400/40 bg-red-950/40 p-3 text-red-100">
           {error}
         </p>
       )}
@@ -147,13 +179,13 @@ export default function EventPage() {
       {event.is_active && (
         <form
           onSubmit={handleJoin}
-          className="flex flex-col gap-3 rounded border bg-white p-4 sm:flex-row sm:items-end"
+          className="zeus-panel flex flex-col gap-4 rounded p-5 sm:flex-row sm:items-end lg:p-6"
         >
           <label className="grid flex-1 gap-1">
-            <span className="text-sm">Nome</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Nome</span>
             <input
               autoFocus
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               maxLength={120}
               onChange={(inputEvent) => setName(inputEvent.target.value)}
               required
@@ -161,7 +193,7 @@ export default function EventPage() {
             />
           </label>
           <button
-            className="inline-flex w-fit items-center gap-2 rounded bg-slate-900 px-4 py-2 text-white disabled:cursor-not-allowed disabled:bg-slate-400"
+            className="zeus-btn-primary inline-flex w-fit items-center gap-2 rounded px-4 py-2 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={submitting}
             type="submit"
           >
@@ -171,18 +203,20 @@ export default function EventPage() {
         </form>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <ParticipantList
+          badgeClass="zeus-badge-teal"
           deviceId={deviceId}
           onRemove={handleRemove}
           participants={confirmedParticipants}
-          title="Participantes"
+          title="Participantes confirmados"
         />
         <ParticipantList
+          badgeClass="zeus-badge-blue"
           deviceId={deviceId}
           onRemove={handleRemove}
           participants={waitingList}
-          title="Lista de espera"
+          title="Fila de espera"
         />
       </div>
     </section>
@@ -190,28 +224,34 @@ export default function EventPage() {
 }
 
 function ParticipantList(props: {
+  badgeClass: string;
   deviceId: string;
   onRemove: (participant: Participant) => void;
   participants: Participant[];
   title: string;
 }) {
   return (
-    <div className="rounded border bg-white p-4">
-      <h2 className="mb-3 font-medium">{props.title}</h2>
+    <div className="zeus-card rounded p-4">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="font-bold">{props.title}</h2>
+        <span className={`${props.badgeClass} rounded-full px-3 py-1 text-xs font-bold`}>
+          {props.participants.length}
+        </span>
+      </div>
       {props.participants.length === 0 && (
-        <p className="text-sm text-slate-600">Nenhum participante.</p>
+        <p className="zeus-muted text-sm">Nenhum participante.</p>
       )}
       <ul className="space-y-2">
         {props.participants.map((participant) => (
           <li
             key={participant.id}
-            className="flex items-center justify-between gap-3 rounded border px-3 py-2"
+            className="flex items-center justify-between gap-3 rounded border border-white/10 bg-white/[0.03] px-3 py-2"
           >
-            <p>{participant.name}</p>
+            <p className="font-medium">{participant.name}</p>
             {participant.device_id === props.deviceId && (
               <button
                 aria-label={`Remover ${participant.name}`}
-                className="rounded border p-2 hover:bg-slate-100"
+                className="zeus-btn-danger rounded p-2"
                 onClick={() => props.onRemove(participant)}
                 type="button"
               >

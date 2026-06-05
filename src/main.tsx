@@ -6,9 +6,11 @@ import { AuthProvider } from "./auth/AuthContext";
 import ProtectedAdminRoute from "./auth/ProtectedAdminRoute";
 import AdminPage from "./pages/AdminPage";
 import AdminsPage from "./pages/AdminsPage";
+import AuditPage from "./pages/AuditPage";
 import EventPage from "./pages/EventPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
+import ParticipantsIndexPage from "./pages/ParticipantsIndexPage";
 import ParticipantsPage from "./pages/ParticipantsPage";
 import "./index.css";
 
@@ -24,11 +26,13 @@ const router = createBrowserRouter([
         element: <ProtectedAdminRoute />,
         children: [
           { path: "admin", element: <AdminPage /> },
+          { path: "admin/participantes", element: <ParticipantsIndexPage /> },
           {
             path: "admin/eventos/:eventId/participantes",
             element: <ParticipantsPage />,
           },
           { path: "admin/administradores", element: <AdminsPage /> },
+          { path: "admin/auditoria", element: <AuditPage /> },
         ],
       },
     ],

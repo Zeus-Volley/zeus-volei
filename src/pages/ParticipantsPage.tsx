@@ -174,25 +174,25 @@ export default function ParticipantsPage() {
   );
   const { confirmedCount, waitingCount } = getParticipantStats(participants);
 
-  if (loading) return <p>Carregando participantes...</p>;
+  if (loading) return <p className="zeus-muted">Carregando participantes...</p>;
 
   const capacity = event?.max_participants ?? confirmedCount;
   const duration = event ? formatDuration(event) : null;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-8">
       <div>
-        <Link to="/admin" className="text-sm text-slate-600 hover:text-slate-950">
-          Voltar para admin
+        <Link to="/admin" className="zeus-muted text-sm hover:text-white">
+          Voltar para administração
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold">
+        <h1 className="zeus-heading mt-2 text-3xl font-black lg:text-4xl">
           {event?.title ?? "Participantes"}
         </h1>
         {event && (
-          <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
+          <div className="mt-3 flex flex-wrap gap-4 text-base text-[#CBD5E1]">
             <span>Data: {formatDate(event.event_date)}</span>
-            <span>Horario: {formatTimeRange(event)}</span>
-            {duration && <span>Duracao: {duration}</span>}
+            <span>Horário: {formatTimeRange(event)}</span>
+            {duration && <span>Duração: {duration}</span>}
             <span>
               {confirmedCount}/{capacity} participantes
             </span>
@@ -202,23 +202,23 @@ export default function ParticipantsPage() {
       </div>
 
       {message && (
-        <p className="rounded border border-green-200 bg-green-50 p-3 text-green-700">
+        <p className="rounded border border-teal-300/30 bg-teal-950/40 p-3 text-teal-100">
           {message}
         </p>
       )}
       {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-red-700">
+        <p className="rounded border border-red-400/40 bg-red-950/40 p-3 text-red-100">
           {error}
         </p>
       )}
 
-      <form onSubmit={handleAdd} className="grid gap-3 rounded border bg-white p-4">
-        <h2 className="font-medium">Adicionar participante</h2>
-        <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end">
+      <form onSubmit={handleAdd} className="zeus-panel grid gap-4 rounded p-5 lg:p-6">
+        <h2 className="text-xl font-bold">Adicionar participante</h2>
+        <div className="grid gap-4 md:grid-cols-[1fr_220px_auto] md:items-end">
           <label className="grid gap-1">
-            <span className="text-sm">Nome</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Nome</span>
             <input
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               onChange={(inputEvent) =>
                 setNewParticipant({
                   ...newParticipant,
@@ -230,9 +230,9 @@ export default function ParticipantsPage() {
             />
           </label>
           <label className="grid gap-1">
-            <span className="text-sm">Status</span>
+            <span className="text-sm font-medium text-[#CBD5E1]">Status</span>
             <select
-              className="rounded border px-3 py-2"
+              className="zeus-input rounded px-3 py-2"
               onChange={(inputEvent) =>
                 setNewParticipant({
                   ...newParticipant,
@@ -241,12 +241,12 @@ export default function ParticipantsPage() {
               }
               value={newParticipant.status}
             >
-              <option value="participant">participante</option>
-              <option value="waiting">lista de espera</option>
+              <option value="participant">Participante</option>
+              <option value="waiting">Lista de espera</option>
             </select>
           </label>
           <button
-            className="inline-flex w-fit items-center gap-2 rounded bg-slate-900 px-4 py-2 text-white disabled:bg-slate-400"
+            className="zeus-btn-primary inline-flex w-fit items-center gap-2 rounded px-4 py-2 disabled:opacity-60"
             disabled={saving}
             type="submit"
           >
@@ -257,36 +257,38 @@ export default function ParticipantsPage() {
       </form>
 
       {editingParticipant && (
-        <form onSubmit={handleSave} className="grid gap-3 rounded border bg-white p-4">
-          <h2 className="font-medium">Editar participante</h2>
-          <label className="grid gap-1">
-            <span className="text-sm">Nome</span>
-            <input
-              className="rounded border px-3 py-2"
-              onChange={(event) => setForm({ ...form, name: event.target.value })}
-              required
-              value={form.name}
-            />
-          </label>
-          <label className="grid gap-1">
-            <span className="text-sm">Status</span>
-            <select
-              className="rounded border px-3 py-2"
-              onChange={(event) =>
-                setForm({
-                  ...form,
-                  status: event.target.value as ParticipantStatus,
-                })
-              }
-              value={form.status}
-            >
-              <option value="participant">participante</option>
-              <option value="waiting">lista de espera</option>
-            </select>
-          </label>
-          <div className="flex gap-2">
+        <form onSubmit={handleSave} className="zeus-panel grid gap-4 rounded p-5 lg:p-6">
+          <h2 className="text-xl font-bold">Editar participante</h2>
+          <div className="grid gap-4 md:grid-cols-[1fr_220px]">
+            <label className="grid gap-1">
+              <span className="text-sm font-medium text-[#CBD5E1]">Nome</span>
+              <input
+                className="zeus-input rounded px-3 py-2"
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                required
+                value={form.name}
+              />
+            </label>
+            <label className="grid gap-1">
+              <span className="text-sm font-medium text-[#CBD5E1]">Status</span>
+              <select
+                className="zeus-input rounded px-3 py-2"
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    status: event.target.value as ParticipantStatus,
+                  })
+                }
+                value={form.status}
+              >
+                <option value="participant">Participante</option>
+                <option value="waiting">Lista de espera</option>
+              </select>
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-3">
             <button
-              className="inline-flex items-center gap-2 rounded bg-slate-900 px-4 py-2 text-white disabled:bg-slate-400"
+              className="zeus-btn-primary inline-flex items-center gap-2 rounded px-4 py-2 disabled:opacity-60"
               disabled={saving}
               type="submit"
             >
@@ -294,7 +296,7 @@ export default function ParticipantsPage() {
               Salvar
             </button>
             <button
-              className="inline-flex items-center gap-2 rounded border px-4 py-2 hover:bg-slate-100"
+              className="zeus-btn-ghost inline-flex items-center gap-2 rounded px-4 py-2"
               onClick={() => setEditingParticipant(null)}
               type="button"
             >
@@ -310,14 +312,14 @@ export default function ParticipantsPage() {
         onRemove={handleRemove}
         onStatusChange={handleStatusChange}
         participants={confirmedParticipants}
-        title="Participantes"
+        title="Participantes confirmados"
       />
       <ParticipantTable
         onEdit={startEdit}
         onRemove={handleRemove}
         onStatusChange={handleStatusChange}
         participants={waitingList}
-        title="Lista de espera"
+        title="Fila de espera"
       />
     </section>
   );
@@ -331,33 +333,50 @@ function ParticipantTable(props: {
   title: string;
 }) {
   return (
-    <div className="rounded border bg-white p-4">
-      <h2 className="mb-3 font-medium">{props.title}</h2>
+    <div className="zeus-card rounded p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-xl font-bold">{props.title}</h2>
+        <span className="zeus-badge-gold rounded-full px-3 py-1 text-xs font-bold">
+          {props.participants.length}
+        </span>
+      </div>
       {props.participants.length === 0 && (
-        <p className="text-sm text-slate-600">Nenhum participante.</p>
+        <p className="zeus-muted text-sm">Nenhum participante.</p>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b">
-              <th className="py-2 pr-3 font-medium">Nome</th>
-              <th className="py-2 pr-3 font-medium">Status</th>
-              <th className="py-2 text-right font-medium">Acoes</th>
+            <tr className="border-b border-white/10 bg-white/[0.04]">
+              <th className="px-4 py-3 font-medium">Nome</th>
+              <th className="px-4 py-3 font-medium">Status</th>
+              <th className="px-4 py-3 font-medium">Data</th>
+              <th className="px-4 py-3 text-right font-medium">Ações</th>
             </tr>
           </thead>
           <tbody>
             {props.participants.map((participant) => (
-              <tr key={participant.id} className="border-b last:border-0">
-                <td className="py-2 pr-3">{participant.name}</td>
-                <td className="py-2 pr-3">
-                  {participant.status === "participant"
-                    ? "participante"
-                    : "lista de espera"}
+              <tr key={participant.id} className="border-b border-white/10 last:border-0">
+                <td className="px-4 py-3 font-medium">{participant.name}</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={
+                      participant.status === "participant"
+                        ? "zeus-badge-teal rounded-full px-2 py-1 text-xs font-bold"
+                        : "zeus-badge-blue rounded-full px-2 py-1 text-xs font-bold"
+                    }
+                  >
+                    {participant.status === "participant"
+                      ? "Confirmado"
+                      : "Fila de espera"}
+                  </span>
                 </td>
-                <td className="py-2">
+                <td className="whitespace-nowrap px-4 py-3 text-[#CBD5E1]">
+                  {formatDateTime(participant.created_at)}
+                </td>
+                <td className="px-4 py-3">
                   <div className="flex flex-wrap justify-end gap-2">
                     <button
-                      className="rounded border px-3 py-2 hover:bg-slate-100"
+                      className="zeus-btn-secondary rounded px-3 py-2"
                       onClick={() =>
                         props.onStatusChange(
                           participant,
@@ -374,7 +393,7 @@ function ParticipantTable(props: {
                     </button>
                     <button
                       aria-label={`Editar ${participant.name}`}
-                      className="rounded border p-2 hover:bg-slate-100"
+                      className="zeus-btn-ghost rounded p-2"
                       onClick={() => props.onEdit(participant)}
                       type="button"
                     >
@@ -382,7 +401,7 @@ function ParticipantTable(props: {
                     </button>
                     <button
                       aria-label={`Remover ${participant.name}`}
-                      className="rounded border p-2 hover:bg-slate-100"
+                      className="zeus-btn-danger rounded p-2"
                       onClick={() => props.onRemove(participant)}
                       type="button"
                     >
@@ -397,4 +416,11 @@ function ParticipantTable(props: {
       </div>
     </div>
   );
+}
+
+function formatDateTime(value: string) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
 }

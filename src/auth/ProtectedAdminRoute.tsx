@@ -7,7 +7,7 @@ export default function ProtectedAdminRoute() {
   const location = useLocation();
   const { admin, loading, session } = useAuth();
 
-  if (loading) return <p>Verificando acesso...</p>;
+  if (loading) return <p className="zeus-muted">Verificando acesso...</p>;
 
   if (!session) {
     return <Navigate replace state={{ from: location }} to="/login" />;
@@ -15,7 +15,7 @@ export default function ProtectedAdminRoute() {
 
   if (!admin || !allowedRoles.has(admin.role)) {
     return (
-      <section className="rounded border border-red-200 bg-red-50 p-4 text-red-700">
+      <section className="rounded border border-red-400/40 bg-red-950/40 p-4 text-red-100">
         Acesso negado. Seu usuário não esta cadastrado como administrador.
       </section>
     );

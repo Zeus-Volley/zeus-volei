@@ -1,7 +1,29 @@
 import { createClient } from "@supabase/supabase-js";
 
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
 export type ParticipantStatus = "participant" | "waiting";
 export type AdminRole = "MASTER" | "ADMIN";
+export type AuditAction =
+  | "CREATE_EVENT"
+  | "UPDATE_EVENT"
+  | "CLOSE_EVENT"
+  | "DELETE_EVENT"
+  | "ADD_PARTICIPANT"
+  | "UPDATE_PARTICIPANT"
+  | "REMOVE_PARTICIPANT"
+  | "PROMOTE_WAITING"
+  | "CREATE_ADMIN"
+  | "UPDATE_ADMIN"
+  | "DELETE_ADMIN"
+  | "LOGIN"
+  | "LOGOUT";
 
 export type Event = {
   id: string;
@@ -29,6 +51,18 @@ export type Admin = {
   user_id: string;
   role: AdminRole;
   created_at: string;
+};
+
+export type AuditLog = {
+  id: string;
+  created_at: string;
+  admin_user_id: string | null;
+  admin_email: string | null;
+  action: AuditAction;
+  entity_type: string;
+  entity_id: string | null;
+  description: string;
+  metadata: Json;
 };
 
 export type Database = {
@@ -60,6 +94,15 @@ export type Database = {
           created_at?: string;
         };
         Update: Partial<Omit<Admin, "id" | "created_at" | "user_id">>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: AuditLog;
+        Insert: Omit<AuditLog, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+        };
+        Update: Partial<Omit<AuditLog, "id" | "created_at">>;
         Relationships: [];
       };
     };

@@ -5,3 +5,135 @@
 body {
   margin: 0;
 }
+
+@layer base {
+  body {
+    background:
+      radial-gradient(circle at top left, rgba(212, 175, 55, 0.16), transparent 32rem),
+      radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 34rem),
+      linear-gradient(135deg, #020617 0%, #07111f 48%, #020617 100%);
+    color: #f8fafc;
+  }
+
+  input,
+  select {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .zeus-shell {
+    min-height: 100vh;
+    background:
+      linear-gradient(120deg, rgba(15, 118, 110, 0.12), transparent 34%),
+      linear-gradient(245deg, rgba(212, 175, 55, 0.1), transparent 30%);
+    color: #f8fafc;
+  }
+
+  .zeus-card {
+    border: 1px solid rgba(203, 213, 225, 0.14);
+    background: rgba(15, 23, 42, 0.9);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(12px);
+  }
+
+  .zeus-panel {
+    border: 1px solid rgba(203, 213, 225, 0.14);
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.92));
+  }
+
+  .zeus-input {
+    border: 1px solid rgba(203, 213, 225, 0.18);
+    background: rgba(2, 6, 23, 0.72);
+    color: #f8fafc;
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  }
+
+  .zeus-input:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+  }
+
+  .zeus-btn-primary {
+    background: linear-gradient(135deg, #d4af37, #f5d76d);
+    color: #020617;
+    font-weight: 700;
+    transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.22);
+  }
+
+  .zeus-btn-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .zeus-btn-secondary {
+    background: linear-gradient(135deg, #0f766e, #2563eb);
+    color: #f8fafc;
+    font-weight: 700;
+    transition: transform 160ms ease, filter 160ms ease;
+  }
+
+  .zeus-btn-secondary:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+
+  .zeus-btn-ghost {
+    border: 1px solid rgba(203, 213, 225, 0.16);
+    color: #cbd5e1;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+
+  .zeus-btn-ghost:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    background: rgba(212, 175, 55, 0.1);
+    color: #f8fafc;
+  }
+
+  .zeus-btn-danger {
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(127, 29, 29, 0.28);
+    color: #fecaca;
+    transition: background 160ms ease, transform 160ms ease;
+  }
+
+  .zeus-btn-danger:hover {
+    background: rgba(220, 38, 38, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .zeus-badge-gold {
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    background: rgba(212, 175, 55, 0.14);
+    color: #f8e7a4;
+  }
+
+  .zeus-badge-teal {
+    border: 1px solid rgba(45, 212, 191, 0.36);
+    background: rgba(15, 118, 110, 0.2);
+    color: #99f6e4;
+  }
+
+  .zeus-badge-blue {
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    background: rgba(37, 99, 235, 0.18);
+    color: #bfdbfe;
+  }
+
+  .zeus-badge-red {
+    border: 1px solid rgba(248, 113, 113, 0.36);
+    background: rgba(127, 29, 29, 0.24);
+    color: #fecaca;
+  }
+
+  .zeus-muted {
+    color: #cbd5e1;
+  }
+
+  .zeus-heading {
+    color: #f8fafc;
+    letter-spacing: 0;
+  }
+}

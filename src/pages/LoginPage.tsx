@@ -2,6 +2,7 @@ import { LogIn } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import logoZeus from "../public/logo-zeus.png";
 import { signInAdmin } from "../services/authService";
 
 type LocationState = {
@@ -41,52 +42,66 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-md space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Login administrativo</h1>
-        <p className="text-sm text-slate-600">
-          Entre com um usuario autorizado.
+    <section className="mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[1fr_420px]">
+      <div className="hidden lg:block">
+        <h1 className="zeus-heading text-5xl font-black">ZEUS VÔLEI</h1>
+        <p className="zeus-muted mt-4 max-w-2xl text-xl">
+          Área administrativa para organização de eventos, participantes e
+          registros institucionais.
         </p>
       </div>
-
-      {error && (
-        <p className="rounded border border-red-200 bg-red-50 p-3 text-red-700">
-          {error}
+      <div className="zeus-card rounded-lg p-6 text-center sm:p-8">
+        <img
+          alt="ZEUS"
+          className="mx-auto h-24 w-24 rounded-full border border-yellow-300/30 object-cover shadow-xl shadow-yellow-500/10"
+          src={logoZeus}
+        />
+        <h1 className="zeus-heading mt-5 text-2xl font-black">
+          Painel administrativo
+        </h1>
+        <p className="zeus-muted mt-1 text-sm uppercase">
+          Acesso restrito
         </p>
-      )}
 
-      <form onSubmit={handleSubmit} className="grid gap-3 rounded border bg-white p-4">
-        <label className="grid gap-1">
-          <span className="text-sm">Email</span>
-          <input
-            autoComplete="email"
-            className="rounded border px-3 py-2"
-            onChange={(event) => setEmail(event.target.value)}
-            required
-            type="email"
-            value={email}
-          />
-        </label>
-        <label className="grid gap-1">
-          <span className="text-sm">Senha</span>
-          <input
-            autoComplete="current-password"
-            className="rounded border px-3 py-2"
-            onChange={(event) => setPassword(event.target.value)}
-            required
-            type="password"
-            value={password}
-          />
-        </label>
-        <button
-          className="inline-flex w-fit items-center gap-2 rounded bg-slate-900 px-4 py-2 text-white disabled:bg-slate-400"
-          disabled={submitting}
-          type="submit"
-        >
-          <LogIn size={16} />
-          Entrar
-        </button>
-      </form>
+        {error && (
+          <p className="mt-5 rounded border border-red-400/40 bg-red-950/40 p-3 text-left text-red-100">
+            {error}
+          </p>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-6 grid gap-4 text-left">
+          <label className="grid gap-1">
+            <span className="text-sm font-medium text-[#CBD5E1]">Email</span>
+            <input
+              autoComplete="email"
+              className="zeus-input rounded px-3 py-2"
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              type="email"
+              value={email}
+            />
+          </label>
+          <label className="grid gap-1">
+            <span className="text-sm font-medium text-[#CBD5E1]">Senha</span>
+            <input
+              autoComplete="current-password"
+              className="zeus-input rounded px-3 py-2"
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              type="password"
+              value={password}
+            />
+          </label>
+          <button
+            className="zeus-btn-primary inline-flex w-full items-center justify-center gap-2 rounded px-4 py-3 disabled:opacity-60"
+            disabled={submitting}
+            type="submit"
+          >
+            <LogIn size={16} />
+            Entrar
+          </button>
+        </form>
+      </div>
     </section>
   );
 }
